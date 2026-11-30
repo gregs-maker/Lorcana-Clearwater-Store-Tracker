@@ -2,7 +2,10 @@ name: Update Play Hub data and deploy site
 
 on:
   schedule:
-    - cron: "23 13 * * 1"
+    - cron: "17 2 * * 1"
+      timezone: "America/New_York"
+    - cron: "17 10 * * 1"
+      timezone: "America/New_York"
   workflow_dispatch:
     inputs:
       post_to_discord:
@@ -32,23 +35,52 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+      - name: Check whether Monday backup is needed
+        id: freshness
+        env:
+          BACKUP_CRON: "${{ github.event_name == 'schedule' && github.event.schedule == '17 10 * * 1' }}"
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          should_run = True
+          if os.environ.get("BACKUP_CRON") == "true":
+              try:
+                  with open("data/stores.json", encoding="utf-8") as f:
+                      snapshot = json.load(f)
+                  timestamp = datetime.fromisoformat(snapshot["generatedAt"].replace("Z", "+00:00"))
+                  local_date = timestamp.astimezone(ZoneInfo("America/New_York")).date()
+                  should_run = local_date != datetime.now(ZoneInfo("America/New_York")).date()
+              except (OSError, KeyError, TypeError, ValueError):
+                  should_run = True
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              print("run_refresh=" + str(should_run).lower(), file=f)
+          print("Refresh required:", should_run)
+          PY
       - name: Set up Node.js
+        if: ${{ steps.freshness.outputs.run_refresh == 'true' }}
         uses: actions/setup-node@v5
         with:
           node-version: 22
           package-manager-cache: false
       - name: Install dependencies
+        if: ${{ steps.freshness.outputs.run_refresh == 'true' }}
         run: npm install
       - name: Test tier calculations
+        if: ${{ steps.freshness.outputs.run_refresh == 'true' }}
         run: npm test
       - name: Update Play Hub data
+        if: ${{ steps.freshness.outputs.run_refresh == 'true' }}
         id: sync
         run: npm run sync -- --radius 40
       - name: Copy data into website
+        if: ${{ steps.freshness.outputs.run_refresh == 'true' }}
         run: |
           mkdir -p public/data
           cp data/stores.json public/data/stores.json
       - name: Save updated data to repository
+        if: ${{ steps.freshness.outputs.run_refresh == 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -58,14 +90,18 @@ jobs:
             git push
           fi
       - name: Configure GitHub Pages
+        if: ${{ steps.freshness.outputs.run_refresh == 'true' }}
         uses: actions/configure-pages@v5
       - name: Upload website
+        if: ${{ steps.freshness.outputs.run_refresh == 'true' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
       - name: Allow GitHub artifact metadata to propagate
+        if: ${{ steps.freshness.outputs.run_refresh == 'true' }}
         run: sleep 60
       - name: Deploy to GitHub Pages
+        if: ${{ steps.freshness.outputs.run_refresh == 'true' }}
         id: deployment
         uses: actions/deploy-pages@v4
       - name: Post weekly report to Discord

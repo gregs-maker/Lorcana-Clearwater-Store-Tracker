@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T20:59:37.889Z",
+  "generatedAt": "2026-12-08T06:47:48.193Z",
   "center": {
     "lat": 27.9655722,
     "lng": -82.7958948,
@@ -8,8 +8,8 @@
   "radiusMiles": 40,
   "defaultDisplayRadiusMiles": 18,
   "maxDisplayRadiusMiles": 40,
-  "metricStart": "2025-12-08",
-  "metricEnd": "2026-12-07",
+  "metricStart": "2025-12-09",
+  "metricEnd": "2026-12-08",
   "methodology": {
     "metricWindow": {
       "mode": "rollingDays",
@@ -338,9 +338,9 @@
       "firstActivity": "2026-02-16T23:00:00+00:00",
       "hasRecordedEvents": true,
       "metrics": {
-        "events": 38,
-        "uniquePlayers": 56,
-        "tickets": 314,
+        "events": 39,
+        "uniquePlayers": 57,
+        "tickets": 318,
         "prereleasesRun": 4,
         "eligiblePrereleases": null
       },
@@ -358,12 +358,12 @@
         },
         "nextTier": "Legendary",
         "nextDeficits": {
-          "events": 12,
+          "events": 11,
           "uniquePlayers": 0,
-          "tickets": 186,
+          "tickets": 182,
           "prereleases": null
         },
-        "path": "12 more events averaging at least 16 tickets."
+        "path": "11 more events averaging at least 17 tickets."
       },
       "dataQuality": {
         "registrationFailures": 0,
